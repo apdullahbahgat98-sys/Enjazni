@@ -1,0 +1,155 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary-glow: var(--primary-glow);
+  --color-radar: var(--radar);
+  --color-radar-deep: var(--radar-deep);
+  --color-radar-line: var(--radar-line);
+  --font-sans: var(--body-font);
+  --font-heading: var(--heading-font);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --body-font: "Plus Jakarta Sans", "Readex Pro", system-ui, sans-serif;
+  --heading-font: "Outfit", "Baloo Bhaijaan 2", sans-serif;
+  --radius: 1rem;
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.24 0.03 200);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.03 200);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.03 200);
+  --primary: oklch(0.58 0.11 180);
+  --primary-foreground: oklch(0.99 0.01 180);
+  --primary-glow: oklch(0.78 0.14 165);
+  --secondary: oklch(0.94 0.03 175);
+  --secondary-foreground: oklch(0.32 0.07 185);
+  --muted: oklch(0.95 0.012 85);
+  --muted-foreground: oklch(0.52 0.025 200);
+  --accent: oklch(0.82 0.13 70);
+  --accent-foreground: oklch(0.3 0.06 60);
+  --destructive: oklch(0.62 0.2 28);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.9 0.015 85);
+  --input: oklch(0.9 0.015 85);
+  --ring: oklch(0.58 0.11 180);
+  --radar: oklch(0.2 0.04 200);
+  --radar-deep: oklch(0.14 0.03 205);
+  --radar-line: oklch(0.72 0.14 170);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+@keyframes radar-sweep { to { transform: rotate(360deg); } }
+@keyframes blip { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.25); } }
+@keyframes ping-ring { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes pop-in { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes slide-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@utility animate-sweep { animation: radar-sweep 4s linear infinite; }
+@utility animate-blip { animation: blip 2.4s ease-in-out infinite; }
+@utility animate-ping-ring { animation: ping-ring 2.2s ease-out infinite; }
+@utility animate-pop { animation: pop-in .5s ease-out both; }
+@utility animate-slide-up { animation: slide-up .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-sweep, .animate-blip, .animate-ping-ring { animation: none; }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+/* Font roles follow the selected document language on every screen. */
+html:lang(ar), html:lang(ur) {
+  --body-font: "Readex Pro", "Plus Jakarta Sans", system-ui, sans-serif;
+  --heading-font: "Baloo Bhaijaan 2", "Outfit", sans-serif;
+}
+body { font-family: var(--body-font); line-height: 1.7; letter-spacing: 0; }
+h1, h2, h3, .font-extrabold { font-family: var(--heading-font); line-height: 1.35; }
+button, input, select, textarea { font-family: inherit; }
