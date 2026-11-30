@@ -120,18 +120,74 @@
   --sidebar-ring: oklch(0.704 0.04 256.788);
 }
 
-@keyframes radar-sweep { to { transform: rotate(360deg); } }
-@keyframes blip { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.25); } }
-@keyframes ping-ring { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(2.4); opacity: 0; } }
-@keyframes pop-in { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes slide-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@utility animate-sweep { animation: radar-sweep 4s linear infinite; }
-@utility animate-blip { animation: blip 2.4s ease-in-out infinite; }
-@utility animate-ping-ring { animation: ping-ring 2.2s ease-out infinite; }
-@utility animate-pop { animation: pop-in .5s ease-out both; }
-@utility animate-slide-up { animation: slide-up .35s ease-out both; }
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes blip {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+@keyframes ping-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@utility animate-sweep {
+  animation: radar-sweep 4s linear infinite;
+}
+@utility animate-blip {
+  animation: blip 2.4s ease-in-out infinite;
+}
+@utility animate-ping-ring {
+  animation: ping-ring 2.2s ease-out infinite;
+}
+@utility animate-pop {
+  animation: pop-in 0.5s ease-out both;
+}
+@utility animate-slide-up {
+  animation: slide-up 0.35s ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .animate-sweep, .animate-blip, .animate-ping-ring { animation: none; }
+  .animate-sweep,
+  .animate-blip,
+  .animate-ping-ring {
+    animation: none;
+  }
 }
 
 @layer base {
@@ -146,10 +202,26 @@
 }
 
 /* Font roles follow the selected document language on every screen. */
-html:lang(ar), html:lang(ur) {
+html:lang(ar),
+html:lang(ur) {
   --body-font: "Readex Pro", "Plus Jakarta Sans", system-ui, sans-serif;
   --heading-font: "Baloo Bhaijaan 2", "Outfit", sans-serif;
 }
-body { font-family: var(--body-font); line-height: 1.7; letter-spacing: 0; }
-h1, h2, h3, .font-extrabold { font-family: var(--heading-font); line-height: 1.35; }
-button, input, select, textarea { font-family: inherit; }
+body {
+  font-family: var(--body-font);
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+h1,
+h2,
+h3,
+.font-extrabold {
+  font-family: var(--heading-font);
+  line-height: 1.35;
+}
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}

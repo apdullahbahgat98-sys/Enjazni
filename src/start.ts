@@ -1,6 +1,10 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
+import { injectSpeedInsights } from "@vercel/speed-insights";
 
 import { renderErrorPage } from "./lib/error-page";
+
+// Initialize Vercel Speed Insights
+injectSpeedInsights();
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
