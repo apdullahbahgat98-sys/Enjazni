@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { I18nContext, LANGS, LANG_KEY, dirOf, isLang, translate, useI18n, type Key, type Lang } from "./i18n";
 import {
   Radar as RadarIcon, ListChecks, Award, User, Plus, X, Star, MapPin, Clock, ShieldCheck,
-  Send, ChevronLeft, Check, Bike, PackageCheck, Trophy, Heart, Medal, Bell, Moon, Eye, Coins, Sparkles, Globe,
+  Send, ChevronLeft, Check, Bike, PackageCheck, Trophy, Heart, Medal, Bell, Moon, Sun, Eye, Coins, Sparkles, Globe,
 } from "lucide-react";
 import {
-  CATEGORIES, HELPERS, INITIAL_HISTORY, INITIAL_REQUESTS, LEADERBOARD, categoryOf,
-  type CategoryId, type HistoryItem, type Req,
+  CATEGORIES, CITIES, HELPERS, INITIAL_HISTORY, INITIAL_REQUESTS, LEADERBOARD, categoryOf,
+  type CategoryId, type City, type HistoryItem, type Req,
 } from "./data";
+import { Onboarding, ONBOARDED_KEY } from "./Onboarding";
 import { cn } from "@/lib/utils";
 
 type Tab = "radar" | "requests" | "points" | "profile";
@@ -25,6 +26,7 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 
 type T = (key: Key, vars?: Record<string, string | number>) => string;
 const ago = (t: T, m: number) => (m < 1 ? t("now") : m < 60 ? t("min_ago", { n: m }) : t("hr_ago", { n: Math.floor(m / 60) }));
+const fmtDist = (t: T, km: number) => (km < 1 ? `${Math.round(km * 1000)}${t("m")}` : `${Number.isInteger(km) ? km : km.toFixed(1)}${t("km")}`);
 const catLabel = (t: T, id: CategoryId) => t(`cat_${id}` as Key);
 
 export function LanguageSwitcher({ className }: { className?: string }) {
@@ -41,6 +43,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   );
 }
 
+export const THEME_KEY = "enjazni-theme";
+
 export function RadarApp() {
   const [lang, setLangState] = useState<Lang>("ar");
   useEffect(() => {
@@ -48,6 +52,15 @@ export function RadarApp() {
     if (isLang(saved)) setLangState(saved);
   }, []);
   const setLang = (l: Lang) => { setLangState(l); localStorage.setItem(LANG_KEY, l); };
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    setDark(saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+  }, [dark]);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = dirOf(lang);
@@ -56,14 +69,26 @@ export function RadarApp() {
   const t: T = (k, v) => translate(lang, k, v);
   return (
     <I18nContext.Provider value={{ lang, setLang, t }}>
-      <AppShell />
+      <AppShell dark={dark} setDark={setDark} />
     </I18nContext.Provider>
   );
 }
 
-function AppShell() {
+function AppShell({ dark, setDark }: { dark: boolean; setDark: (v: boolean) => void }) {
   const { t, lang } = useI18n();
   const [tab, setTab] = useState<Tab>("radar");
+  const [showOnboarding, setShowOnboarding] = useState(true);
+  useEffect(() => {
+    if (localStorage.getItem(ONBOARDED_KEY) === "1") setShowOnboarding(false);
+  }, []);
+  const finishOnboarding = () => {
+    localStorage.setItem(ONBOARDED_KEY, "1");
+    setShowOnboarding(false);
+  };
+  const replayOnboarding = () => {
+    localStorage.removeItem(ONBOARDED_KEY);
+    setShowOnboarding(true);
+  };
   const [available, setAvailable] = useState(true);
   const [requests, setRequests] = useState<Req[]>(INITIAL_REQUESTS);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -93,19 +118,24 @@ function AppShell() {
   return (
     <div className="min-h-screen bg-muted sm:flex sm:items-center sm:justify-center sm:py-6" dir={dirOf(lang)}>
       <div className="relative mx-auto flex h-[100dvh] w-full max-w-[420px] flex-col overflow-hidden bg-background font-sans sm:h-[860px] sm:rounded-[2.5rem] sm:border-8 sm:border-foreground/90 sm:shadow-2xl">
-        <main className="flex-1 overflow-y-auto pb-24">
-          <div key={tab} className="animate-slide-up">
-            {tab === "radar" && (
-              <RadarScreen available={available} setAvailable={setAvailable} requests={requests}
-                onCreate={() => setCreating(true)} onOpen={setOpenId} />
-            )}
-            {tab === "requests" && <RequestsScreen requests={requests} onOpen={setOpenId} onCreate={() => setCreating(true)} />}
-            {tab === "points" && <PointsScreen points={points} history={history} given={given} />}
-            {tab === "profile" && <ProfileScreen given={given} received={received} available={available} setAvailable={setAvailable} />}
-          </div>
+        <main className={cn("flex-1 overflow-y-auto", !showOnboarding && "pb-24")}>
+          {showOnboarding ? (
+            <div className="h-full"><Onboarding onDone={finishOnboarding} /></div>
+          ) : (
+            <div key={tab} className="animate-slide-up">
+              {tab === "radar" && (
+                <RadarScreen available={available} setAvailable={setAvailable} requests={requests}
+                  onCreate={() => setCreating(true)} onOpen={setOpenId} dark={dark} setDark={setDark} />
+              )}
+              {tab === "requests" && <RequestsScreen requests={requests} onOpen={setOpenId} onCreate={() => setCreating(true)} />}
+              {tab === "points" && <PointsScreen points={points} history={history} given={given} />}
+              {tab === "profile" && <ProfileScreen given={given} received={received} available={available} setAvailable={setAvailable} dark={dark} setDark={setDark} onShowOnboarding={replayOnboarding} />}
+            </div>
+          )}
         </main>
 
-        <nav className="absolute inset-x-0 bottom-0 grid grid-cols-4 border-t bg-card/95 px-2 pb-3 pt-2 backdrop-blur">
+        {!showOnboarding && (
+          <nav className="absolute inset-x-0 bottom-0 grid grid-cols-4 border-t bg-card/95 px-2 pb-3 pt-2 backdrop-blur">
           {([
             ["radar", t("nav_radar"), RadarIcon], ["requests", t("nav_requests"), ListChecks],
             ["points", t("nav_points"), Award], ["profile", t("nav_profile"), User],
@@ -117,7 +147,8 @@ function AppShell() {
               {label}
             </button>
           ))}
-        </nav>
+          </nav>
+        )}
 
         {creating && (
           <CreateSheet onClose={() => setCreating(false)} onSubmit={(r) => {
@@ -149,8 +180,9 @@ function AppShell() {
   );
 }
 
-function RadarScreen({ available, setAvailable, requests, onCreate, onOpen }: {
+function RadarScreen({ available, setAvailable, requests, onCreate, onOpen, dark, setDark }: {
   available: boolean; setAvailable: (v: boolean) => void; requests: Req[]; onCreate: () => void; onOpen: (id: string) => void;
+  dark: boolean; setDark: (v: boolean) => void;
 }) {
   const { t } = useI18n();
   const [picked, setPicked] = useState<string | null>(null);
@@ -166,7 +198,13 @@ function RadarScreen({ available, setAvailable, requests, onCreate, onOpen }: {
             <p className="text-xs text-radar-line">{t("tagline")}</p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-2">
-            <LanguageSwitcher className="bg-primary-foreground/10" />
+            <div className="flex items-center gap-2">
+              <button onClick={() => setDark(!dark)} aria-label={t("s_dark")}
+                className="flex size-9 items-center justify-center rounded-full bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20">
+                {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              </button>
+              <LanguageSwitcher className="bg-primary-foreground/10" />
+            </div>
             <span className="flex items-center gap-1 rounded-full bg-primary-foreground/10 px-3 py-1.5 text-xs"><MapPin className="size-3.5" /> {t("location")}</span>
           </div>
         </div>
@@ -179,10 +217,11 @@ function RadarScreen({ available, setAvailable, requests, onCreate, onOpen }: {
           <div className="absolute inset-x-0 top-1/2 h-px bg-radar-line/15" />
           <div className="absolute inset-y-0 left-1/2 w-px bg-radar-line/15" />
           <div className="animate-sweep absolute inset-0 rounded-full" style={{ background: "conic-gradient(from 0deg, color-mix(in oklab, var(--radar-line) 45%, transparent), transparent 25%)" }} />
-          <span className="absolute left-1/2 top-2 -translate-x-1/2 text-[10px] text-radar-line">300{t("m")}</span>
-          <span className="absolute left-1/2 top-[18%] -translate-x-1/2 text-[10px] text-radar-line/70">200{t("m")}</span>
+          <span className="absolute left-1/2 top-2 -translate-x-1/2 text-[10px] text-radar-line">1000{t("km")}</span>
+          <span className="absolute left-1/2 top-[18%] -translate-x-1/2 text-[10px] text-radar-line/70">300{t("km")}</span>
+          <span className="absolute left-1/2 top-[34%] -translate-x-1/2 text-[10px] text-radar-line/50">100{t("km")}</span>
           {HELPERS.map((h) => {
-            const r = (h.distance / 300) * 46;
+            const r = Math.sqrt(h.distanceKm / 1000) * 46;
             const a = (h.angle * Math.PI) / 180;
             return (
               <button key={h.id} onClick={() => setPicked(h.id === picked ? null : h.id)} aria-label={h.name}
@@ -201,7 +240,7 @@ function RadarScreen({ available, setAvailable, requests, onCreate, onOpen }: {
         <div className="mt-3 h-12 text-center text-sm">
           {helper ? (
             <p className="animate-pop inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-4 py-2">
-              <b>{helper.name}</b> · {helper.distance}{t("m")} · <Star className="size-3.5 fill-accent text-accent" /> {helper.rating.toFixed(1)}
+              <b>{helper.name}</b> · {helper.city} · {fmtDist(t, helper.distanceKm)} · <Star className="size-3.5 fill-accent text-accent" /> {helper.rating.toFixed(1)}
             </p>
           ) : (
             <p className="opacity-80"><b className="text-xl text-radar-line">{HELPERS.length}</b> {t("helpers_available")}</p>
@@ -242,7 +281,7 @@ function RequestCard({ r, onOpen }: { r: Req; onOpen: (id: string) => void }) {
           <p className="truncate font-bold">{r.title}</p>
         </div>
         <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1"><MapPin className="size-3" />{r.distance}{t("m")}</span>
+          <span className="flex items-center gap-1"><MapPin className="size-3" />{r.city} · {fmtDist(t, r.distanceKm)}</span>
           <span className="flex items-center gap-1"><Clock className="size-3" />{ago(t, r.minutesAgo)}</span>
           {r.urgent && <span className="font-bold text-destructive">{t("urgent")}</span>}
           {r.status === "onway" && <span className="font-bold text-primary">{t("onway")}</span>}
@@ -260,7 +299,8 @@ function RequestCard({ r, onOpen }: { r: Req; onOpen: (id: string) => void }) {
 function RequestsScreen({ requests, onOpen, onCreate }: { requests: Req[]; onOpen: (id: string) => void; onCreate: () => void }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState<"all" | "near" | "urgent">("all");
-  const list = requests.filter((r) => (filter === "near" ? r.distance <= 150 : filter === "urgent" ? r.urgent : true));
+  const [city, setCity] = useState<"all" | City>("all");
+  const list = requests.filter((r) => (city !== "all" && r.city !== city ? false : filter === "near" ? r.distanceKm <= 50 : filter === "urgent" ? r.urgent : true));
   return (
     <div className="px-5 pt-6">
       <div className="flex items-center justify-between">
@@ -268,6 +308,15 @@ function RequestsScreen({ requests, onOpen, onCreate }: { requests: Req[]; onOpe
         <button onClick={onCreate} aria-label={t("ask_help")} className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus /></button>
       </div>
       <p className="text-sm text-muted-foreground">{t("requests_sub")}</p>
+      <label className="mt-4 flex items-center gap-2 rounded-2xl border bg-card px-3 py-2">
+        <MapPin className="size-4 shrink-0 text-primary" />
+        <span className="text-sm font-semibold">{t("city_filter")}</span>
+        <select aria-label={t("city_filter")} value={city} onChange={(e) => setCity(e.target.value as "all" | City)}
+          className="min-w-0 flex-1 cursor-pointer appearance-none bg-transparent text-sm font-semibold outline-hidden">
+          <option value="all">{t("city_all")}</option>
+          {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </label>
       <div className="my-4 flex gap-2">
         {([["all", t("f_all")], ["near", t("f_near")], ["urgent", t("urgent")]] as const).map(([id, l]) => (
           <button key={id} onClick={() => setFilter(id)}
@@ -339,7 +388,7 @@ function CreateSheet({ onClose, onSubmit }: { onClose: () => void; onSubmit: (r:
       <button disabled={!ok}
         onClick={() => cat && onSubmit({
           id: `r${Date.now()}`, category: cat, title: `${catLabel(t, cat)}${urgent ? ` - ${t("urgent")}` : ""}`, desc: desc.trim(),
-          distance: 0, minutesAgo: 0, points: urgent ? 25 : 15, reward, urgent, person: "عبدالله", rating: 4.9,
+          city: "القاهرة", distanceKm: 0, minutesAgo: 0, points: urgent ? 25 : 15, reward, urgent, person: "عبدالله", rating: 4.9,
           street: "عند بيتك", status: "open", mine: true, chat: [],
         })}
         className="mt-6 w-full rounded-2xl bg-primary py-4 text-lg font-extrabold text-primary-foreground transition-opacity disabled:opacity-40">
@@ -366,7 +415,7 @@ function DetailSheet({ req, onClose, onAccept, onDeliver, onSend }: {
         <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground"><Icon className="size-7" /></span>
         <div className="min-w-0">
           <p className="text-lg font-extrabold">{req.title}</p>
-          <p className="text-xs text-muted-foreground">{catLabel(t, c.id)} · {req.distance}{t("m")} · {ago(t, req.minutesAgo)}</p>
+          <p className="text-xs text-muted-foreground">{catLabel(t, c.id)} · {req.city} · {fmtDist(t, req.distanceKm)} · {ago(t, req.minutesAgo)}</p>
         </div>
       </div>
       <p className="mt-3 rounded-2xl bg-muted p-3 text-sm leading-relaxed">{req.desc}</p>
@@ -488,10 +537,12 @@ function PointsScreen({ points, history, given }: { points: number; history: His
   );
 }
 
-function ProfileScreen({ given, received, available, setAvailable }: { given: number; received: number; available: boolean; setAvailable: (v: boolean) => void }) {
+function ProfileScreen({ given, received, available, setAvailable, dark, setDark, onShowOnboarding }: {
+  given: number; received: number; available: boolean; setAvailable: (v: boolean) => void;
+  dark: boolean; setDark: (v: boolean) => void; onShowOnboarding: () => void;
+}) {
   const { t } = useI18n();
   const [notif, setNotif] = useState(true);
-  const [dark, setDark] = useState(false);
   const [hideName, setHideName] = useState(false);
   const rows = [
     { label: t("s_available"), icon: Heart, on: available, set: setAvailable },
@@ -526,6 +577,9 @@ function ProfileScreen({ given, received, available, setAvailable }: { given: nu
           <Globe className="size-5 text-primary" /><span className="flex-1 text-sm font-semibold">{t("language")}</span>
           <LanguageSwitcher className="border bg-muted" />
         </div>
+        <button onClick={onShowOnboarding} className="flex w-full items-center gap-3 p-4 text-sm font-semibold">
+          <Sparkles className="size-5 text-primary" /><span className="flex-1 text-start">{t("ob_again")}</span><ChevronLeft className="size-4 ltr:rotate-180" />
+        </button>
         <button className="flex w-full items-center gap-3 p-4 text-sm font-semibold text-destructive">
           <span className="flex-1 text-start">{t("logout")}</span><ChevronLeft className="size-4 ltr:rotate-180" />
         </button>
