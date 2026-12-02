@@ -352,20 +352,19 @@ function AppShell({ dark, setDark }: { dark: boolean; setDark: (v: boolean) => v
     flash(t("ok_posted"));
   };
 
-  if (!svc.ready) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-muted">
-        <p className="text-4xl">🏮</p>
-      </div>
-    );
-  }
-
+  // No early return on !svc.ready: onboarding must render on the server
+  // exactly like before (otherwise the static build ships an empty shell).
+  // The loading state only shows after onboarding, while the service loads.
   return (
     <div className="min-h-screen bg-muted sm:flex sm:items-center sm:justify-center sm:py-6" dir={dirOf(lang)}>
       <div className="relative mx-auto flex h-[100dvh] w-full max-w-[420px] flex-col overflow-hidden bg-background font-sans sm:h-[860px] sm:rounded-[2.5rem] sm:border-8 sm:border-foreground/90 sm:shadow-2xl">
         <main className={cn("flex-1 overflow-y-auto", !showOnboarding && me && "pb-24")}>
           {showOnboarding ? (
             <div className="h-full"><Onboarding onDone={finishOnboarding} /></div>
+          ) : !svc.ready ? (
+            <div className="flex min-h-[80dvh] items-center justify-center">
+              <p className="text-4xl">🏮</p>
+            </div>
           ) : !me ? (
             <AuthScreen />
           ) : (

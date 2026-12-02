@@ -30,7 +30,9 @@ export function initService(): Promise<EnjazniService> {
 /** Subscribe to service changes; re-renders the component on every mutation. */
 export function useBackend(): EnjazniService {
   const svc = getService();
-  useSyncExternalStore(svc.subscribe, svc.getVersion);
+  // Third argument is the server snapshot — required for SSR, otherwise the
+  // server render throws and the page ships an empty shell.
+  useSyncExternalStore(svc.subscribe, svc.getVersion, svc.getVersion);
   useEffect(() => {
     void initService();
   }, []);
