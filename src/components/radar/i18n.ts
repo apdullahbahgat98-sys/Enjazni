@@ -20,7 +20,7 @@ export const isLang = (v: unknown): v is Lang => LANGS.some((l) => l.code === v)
 export const dirOf = (l: Lang) => LANGS.find((x) => x.code === l)?.dir ?? "ltr";
 
 const ar = {
-  brand: "إنجزني", tagline: "جيرانك ينجزوك في كل مصر",
+  brand: "إنجزني", tagline: "جيرانك ينجزوك في كل مكان",
   nav_radar: "الرادار", nav_requests: "الطلبات", nav_points: "نقاطي", nav_profile: "حسابي",
   greeting: "مساء الخير يا {name} 👋", location: "مصر", m: "م",
   helpers_available: "جيران متاحين يساعدوا في كل مصر",
@@ -58,7 +58,7 @@ export type Key = keyof typeof ar;
 type Dict = Record<Key, string>;
 
 const en: Dict = {
-  brand: "Enjazni", tagline: "Your neighbours get it done across Egypt",
+  brand: "Enjazni", tagline: "Your neighbours get it done, everywhere",
   nav_radar: "Radar", nav_requests: "Requests", nav_points: "My points", nav_profile: "Account",
   greeting: "Good evening, {name} 👋", location: "Egypt", m: "m",
   helpers_available: "neighbours available to help across Egypt",
@@ -93,7 +93,7 @@ const en: Dict = {
   ob3_badge: "Help 10 neighbours and earn the title",
 };
 const fr: Dict = {
-  brand: "Enjazni", tagline: "Vos voisins s'en chargent partout en Égypte",
+  brand: "Enjazni", tagline: "Vos voisins s'en chargent, partout",
   nav_radar: "Radar", nav_requests: "Demandes", nav_points: "Mes points", nav_profile: "Compte",
   greeting: "Bonsoir, {name} 👋", location: "Égypte", m: "m",
   helpers_available: "voisins disponibles pour aider partout en Égypte",
@@ -128,7 +128,7 @@ const fr: Dict = {
   ob3_badge: "Aidez 10 voisins et gagnez le titre",
 };
 const es: Dict = {
-  brand: "Enjazni", tagline: "Tus vecinos te lo resuelven en todo Egipto",
+  brand: "Enjazni", tagline: "Tus vecinos te lo resuelven en todas partes",
   nav_radar: "Radar", nav_requests: "Solicitudes", nav_points: "Mis puntos", nav_profile: "Cuenta",
   greeting: "Buenas tardes, {name} 👋", location: "Egipto", m: "m",
   helpers_available: "vecinos disponibles para ayudar en todo Egipto",
@@ -163,7 +163,7 @@ const es: Dict = {
   ob3_badge: "Ayuda a 10 vecinos y gana el título",
 };
 const de: Dict = {
-  brand: "Enjazni", tagline: "Deine Nachbarn erledigen es in ganz Ägypten",
+  brand: "Enjazni", tagline: "Deine Nachbarn erledigen es überall",
   nav_radar: "Radar", nav_requests: "Anfragen", nav_points: "Meine Punkte", nav_profile: "Konto",
   greeting: "Guten Abend, {name} 👋", location: "Ägypten", m: "m",
   helpers_available: "Nachbarn können in ganz Ägypten helfen",
@@ -198,7 +198,7 @@ const de: Dict = {
   ob3_badge: "Hilf 10 Nachbarn und verdiene den Titel",
 };
 const it: Dict = {
-  brand: "Enjazni", tagline: "I tuoi vicini te lo fanno in tutto l'Egitto",
+  brand: "Enjazni", tagline: "I tuoi vicini te lo fanno, ovunque",
   nav_radar: "Radar", nav_requests: "Richieste", nav_points: "I miei punti", nav_profile: "Account",
   greeting: "Buonasera, {name} 👋", location: "Egitto", m: "m",
   helpers_available: "vicini disponibili ad aiutare in tutto l'Egitto",
@@ -233,7 +233,7 @@ const it: Dict = {
   ob3_badge: "Aiuta 10 vicini e guadagna il titolo",
 };
 const pt: Dict = {
-  brand: "Enjazni", tagline: "Seus vizinhos resolvem em todo o Egito",
+  brand: "Enjazni", tagline: "Seus vizinhos resolvem em qualquer lugar",
   nav_radar: "Radar", nav_requests: "Pedidos", nav_points: "Meus pontos", nav_profile: "Conta",
   greeting: "Boa noite, {name} 👋", location: "Egito", m: "m",
   helpers_available: "vizinhos disponíveis para ajudar em todo o Egito",
@@ -268,7 +268,7 @@ const pt: Dict = {
   ob3_badge: "Ajude 10 vizinhos e ganhe o título",
 };
 const ru: Dict = {
-  brand: "Enjazni", tagline: "Соседи всё сделают по всему Египту",
+  brand: "Enjazni", tagline: "Соседи всё сделают где угодно",
   nav_radar: "Радар", nav_requests: "Запросы", nav_points: "Мои баллы", nav_profile: "Профиль",
   greeting: "Добрый вечер, {name} 👋", location: "Египет", m: "м",
   helpers_available: "соседей готовы помочь по всему Египту",
@@ -303,7 +303,7 @@ const ru: Dict = {
   ob3_badge: "Помогите 10 соседям и получите звание",
 };
 const tr: Dict = {
-  brand: "Enjazni", tagline: "Komşuların Mısır'ın her yerinde halleder",
+  brand: "Enjazni", tagline: "Komşuların her yerde halleder",
   nav_radar: "Radar", nav_requests: "Talepler", nav_points: "Puanlarım", nav_profile: "Hesabım",
   greeting: "İyi akşamlar, {name} 👋", location: "Mısır", m: "m",
   helpers_available: "komşu Mısır'ın her yerinde yardıma hazır",
@@ -338,7 +338,7 @@ const tr: Dict = {
   ob3_badge: "10 komşuya yardım et ve unvanı kazan",
 };
 const hi: Dict = {
-  brand: "Enjazni", tagline: "आपके पड़ोसी पूरे मिस्र में काम कर देंगे",
+  brand: "Enjazni", tagline: "आपके पड़ोसी हर जगह काम कर देंगे",
   nav_radar: "रडार", nav_requests: "अनुरोध", nav_points: "मेरे अंक", nav_profile: "खाता",
   greeting: "शुभ संध्या, {name} 👋", location: "मिस्र", m: "मी",
   helpers_available: "पड़ोसी पूरे मिस्र में मदद के लिए उपलब्ध",
@@ -373,7 +373,7 @@ const hi: Dict = {
   ob3_badge: "10 पड़ोसियों की मदद करें और खिताब जीतें",
 };
 const ur: Dict = {
-  brand: "إنجزني", tagline: "آپ کے پڑوسی پورے مصر میں کام کر دیں گے",
+  brand: "إنجزني", tagline: "آپ کے پڑوسی ہر جگہ کام کر دیں گے",
   nav_radar: "ریڈار", nav_requests: "درخواستیں", nav_points: "میرے پوائنٹس", nav_profile: "اکاؤنٹ",
   greeting: "شام بخیر، {name} 👋", location: "مصر", m: "م",
   helpers_available: "پڑوسی پورے مصر میں مدد کے لیے دستیاب",
@@ -408,7 +408,7 @@ const ur: Dict = {
   ob3_badge: "10 پڑوسیوں کی مدد کریں اور خطاب جیتیں",
 };
 const zh: Dict = {
-  brand: "Enjazni", tagline: "全埃及，邻居帮你搞定",
+  brand: "Enjazni", tagline: "无论在哪，邻居帮你搞定",
   nav_radar: "雷达", nav_requests: "求助", nav_points: "我的积分", nav_profile: "我的",
   greeting: "晚上好，{name} 👋", location: "埃及", m: "米",
   helpers_available: "位邻居可在全埃及帮忙",
